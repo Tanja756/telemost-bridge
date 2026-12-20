@@ -41,3 +41,5 @@
         stateFile: ''
         dbPath: ''
         notifyErrors: false
+        # Days a downloaded attachment is kept; 0 keeps everything.
+        incomingRetentionDays: 7

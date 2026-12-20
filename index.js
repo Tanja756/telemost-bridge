@@ -52,6 +52,8 @@ const DEFAULTS = {
   stateFile: '',
   dbPath: '',
   notifyErrors: false,
+  /** Days a downloaded attachment is kept; 0 keeps everything. */
+  incomingRetentionDays: 7,
 }
 
 export function apply(ctx, config = {}) {
@@ -90,6 +92,42 @@ export function apply(ctx, config = {}) {
         .filter((value) => value !== null)
         .join(', ')
       return `Отправлено частей: ${result.parts}${identity ? ` (ts_mcs: ${identity})` : ''}.`
+    },
+  })
+
+  ctx.tools.register({
+    name: 'telemost_send_file',
+    description:
+      'Send a local file to the Telemost chat bridged to this harness. Pictures ' +
+      '(png, jpg, jpeg, gif, webp, bmp) arrive as images and may carry a caption; ' +
+      'anything else arrives as a file card.',
+    parameters: {
+      type: 'object',
+      properties: {
+        path: { type: 'string', description: 'Absolute path to the file on this host.' },
+        caption: {
+          type: 'string',
+          description: 'Caption for a picture. Ignored for a non-picture file.',
+        },
+        chatId: { type: 'string', description: 'Override the configured chat id.' },
+      },
+      required: ['path'],
+      additionalProperties: false,
+    },
+    output: {
+      schema: { type: 'string' },
+      render: (_args, value) => [{ type: 'text', text: String(value) }],
+    },
+    async execute(args) {
+      await bridge.ready
+      const result = await bridge.sendFile(
+        args.path,
+        args.chatId || bridge.config.chatId,
+        args.caption,
+      )
+      const kind = result.image ? 'картинкой' : 'файлом'
+      const identity = result.tsMcs ? ` (ts_mcs: ${result.tsMcs})` : ''
+      return `Отправлено ${kind}${identity}.`
     },
   })
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { formatDuration, inboundText, quotePrefix, voiceNotice } from '../lib/inbound.js'
+import { attachmentBlock, formatDuration, inboundText, quotePrefix, voiceNotice } from '../lib/inbound.js'
 
 test('typed text passes through', () => {
   assert.equal(inboundText({ text: '  привет  ' }), 'привет')
@@ -75,4 +75,56 @@ test('voiceNotice tolerates a missing voice block', () => {
 test('a quote without text is ignored', () => {
   assert.equal(quotePrefix({ reply_to: { author: 'Иван' } }), '')
   assert.equal(quotePrefix({}), '')
+})
+
+test('a downloaded attachment becomes its local path', () => {
+  const message = {
+    text: 'смотри смету',
+    files: ['смета.pdf'],
+    attachments: [{ name: 'смета.pdf', id: 'disk/aaa', size: 10, kind: 'file' }],
+  }
+  const paths = new Map([['disk/aaa', '/data/incoming/1/смета.pdf']])
+  assert.equal(
+    inboundText(message, paths),
+    'смотри смету\n\n📎 /data/incoming/1/смета.pdf',
+  )
+})
+
+test('an attachment without a local path is only named', () => {
+  const message = {
+    files: ['смета.pdf', 'фото.jpg'],
+    attachments: [
+      { name: 'смета.pdf', id: 'disk/aaa' },
+      { name: 'фото.jpg', id: 'disk/bbb' },
+    ],
+  }
+  const paths = new Map([['disk/aaa', '/data/1/a.pdf']])
+  assert.equal(inboundText(message, paths), '📎 /data/1/a.pdf\n📎 фото.jpg')
+})
+
+test('a file-only message lists its paths one per line', () => {
+  const message = {
+    files: ['a.pdf', 'b.pdf'],
+    attachments: [
+      { name: 'a.pdf', id: 'disk/a' },
+      { name: 'b.pdf', id: 'disk/b' },
+    ],
+  }
+  const paths = { 'disk/a': '/in/a.pdf', 'disk/b': '/in/b.pdf' }
+  assert.equal(inboundText(message, paths), '📎 /in/a.pdf\n📎 /in/b.pdf')
+})
+
+test('files without ids keep the comma form even when paths exist', () => {
+  const paths = new Map([['disk/other', '/in/other.pdf']])
+  assert.equal(inboundText({ files: ['a.pdf', 'b.pdf'] }, paths), '📎 a.pdf, b.pdf')
+})
+
+test('a message with neither files nor attachments has no 📎 block', () => {
+  assert.equal(attachmentBlock({ text: 'привет' }), '')
+  assert.equal(attachmentBlock({ attachments: [] }), '')
+})
+
+test('an attachment without a name falls back to a generic label', () => {
+  const message = { attachments: [{ id: 'disk/zzz' }] }
+  assert.equal(inboundText(message, new Map()), '📎 вложение')
 })
