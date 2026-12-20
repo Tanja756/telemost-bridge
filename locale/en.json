@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Telemost bridge",
+    "description": "Makes a Yandex Telemost group chat a second entrance to a DSH conversation: messages from the chat become user turns, and the agent's answers are posted back to the chat, split into messenger-sized parts.",
+    "detail": "docs/DETAIL.md"
+  }
+}

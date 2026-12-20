@@ -1,0 +1,43 @@
+# Host rows for the Telemost bridge.
+#
+# Everything below is a placeholder: the bundle ships no deployment values, so a
+# fresh install starts inactive until a group is configured. Put the real chat,
+# paths and session in the profile patch layer
+# (`$DSH_HOME/profiles/<name>/cordis.patch.yml`), which wins over this bundle and
+# is not published. The README section "Как сменить группу" walks through it.
+- insert:
+    - id: telemost-bridge
+      name: '@local/telemost-bridge'
+      config:
+        # Group id from `telemost-reader chats --json`. Empty disables the bridge.
+        chatId: ''
+        # Absolute path to the telemost-reader checkout.
+        readerDir: ''
+        # Env file holding TELEMOST_COOKIE; defaults to <readerDir>/.env.
+        envFile: ''
+        # Working directory for the sessions the bridge creates.
+        cwd: ''
+        # Session the group talks to.
+        sessionId: 'session-telemost-bridge'
+        # Preset with the Jarvis persona, declared in presets/jarvis.patch.yml.
+        agentPreset: 'jarvis'
+        # Emoji every outgoing message starts with; empty disables it.
+        replyPrefix: '🤖'
+        # Messages from other group members are answered, each in its own session
+        # ('per-author'); 'shared' merges them into one, false turns it off.
+        allowGuests: true
+        guestSessions: 'per-author'
+        guestSessionPrefix: 'session-telemost-guest'
+        guestAgentPreset: ''
+        # Empty means any group member; otherwise only these guids.
+        allowedGuestGuids: []
+        # Detected through `telemost-reader whoami` when left empty.
+        ownerGuid: ''
+        pollSeconds: 3
+        # How long to wait for the session to acknowledge a queued message.
+        promptTimeoutMs: 30000
+        maxChars: 3800
+        chunkDelayMs: 400
+        stateFile: ''
+        dbPath: ''
+        notifyErrors: false

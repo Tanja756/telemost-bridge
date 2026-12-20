@@ -1,0 +1,44 @@
+# Зависимости и сборка
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# Кеши инструментов
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+
+# Секреты
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+
+# Данные моста: переписка, архивы, состояние
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.log.*
+state.json
+ledger.json
+outbox/
+archive/
+
+# Редакторы и ОС
+.idea/
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.bak
+*.orig
