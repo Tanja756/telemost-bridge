@@ -22,7 +22,7 @@ import { Bridge } from './lib/bridge.js'
 export const name = 'telemost-bridge'
 
 /** The bundler resolves these shipped services from the dsh installation. */
-export const inject = ['sessionController', 'tools']
+export const inject = ['sessionController', 'tools', 'credentials']
 
 /** Defaults mirrored in `cordis.patch.yml`; a patch layer still wins over both. */
 const DEFAULTS = {
@@ -54,6 +54,16 @@ const DEFAULTS = {
   notifyErrors: false,
   /** Days a downloaded attachment is kept; 0 keeps everything. */
   incomingRetentionDays: 7,
+  /** Speak short answers instead of typing them; any failure still sends text. */
+  voiceReplies: true,
+  ttsModel: 'gemini-3.8-flash-lite-tts',
+  ttsVoice: 'Zubenelgenubi',
+  /** Credential reference holding the Google API key. */
+  ttsApiKeyEnv: 'GOOGLE_API_KEY',
+  /** Answers longer than this many characters are sent as text. */
+  ttsMaxChars: 600,
+  ttsTimeoutMs: 15_000,
+  ffmpegPath: 'ffmpeg',
 }
 
 export function apply(ctx, config = {}) {

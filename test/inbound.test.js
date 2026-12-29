@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { attachmentBlock, formatDuration, inboundText, quotePrefix, voiceNotice } from '../lib/inbound.js'
+import { VOICE_MARK, attachmentBlock, formatDuration, inboundText, quotePrefix, voiceNotice, voicePendingTexts } from '../lib/inbound.js'
 
 test('typed text passes through', () => {
   assert.equal(inboundText({ text: '  привет  ' }), 'привет')
@@ -127,4 +127,10 @@ test('a message with neither files nor attachments has no 📎 block', () => {
 test('an attachment without a name falls back to a generic label', () => {
   const message = { attachments: [{ id: 'disk/zzz' }] }
   assert.equal(inboundText(message, new Map()), '📎 вложение')
+})
+
+test('an outgoing voice reply is recognised in both rendered forms', () => {
+  assert.deepEqual(voicePendingTexts('Привет'), ['Привет', '🎤 Привет'])
+  assert.deepEqual(voicePendingTexts(''), [])
+  assert.deepEqual(voicePendingTexts(undefined), [])
 })

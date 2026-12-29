@@ -43,3 +43,14 @@
         notifyErrors: false
         # Days a downloaded attachment is kept; 0 keeps everything.
         incomingRetentionDays: 7
+        # Speak short answers instead of typing them. Any failure (key refused,
+        # rate limit, no ffmpeg, upload rejected) falls back to text.
+        voiceReplies: true
+        ttsModel: 'gemini-3.8-flash-lite-tts'
+        ttsVoice: 'Zubenelgenubi'
+        # Credential reference in the DSH store, never the key itself.
+        ttsApiKeyEnv: 'GOOGLE_API_KEY'
+        # Answers longer than this are sent as text.
+        ttsMaxChars: 600
+        ttsTimeoutMs: 15000
+        ffmpegPath: 'ffmpeg'
