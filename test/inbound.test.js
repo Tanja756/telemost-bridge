@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { VOICE_MARK, attachmentBlock, formatDuration, inboundText, quotePrefix, voiceNotice, voicePendingTexts } from '../lib/inbound.js'
+import {
+  VOICE_MARK,
+  attachmentBlock,
+  formatDuration,
+  inboundText,
+  limitNote,
+  quotePrefix,
+  voiceNotice,
+  voicePendingTexts,
+} from '../lib/inbound.js'
 
 test('typed text passes through', () => {
   assert.equal(inboundText({ text: '  привет  ' }), 'привет')
@@ -133,4 +142,16 @@ test('an outgoing voice reply is recognised in both rendered forms', () => {
   assert.deepEqual(voicePendingTexts('Привет'), ['Привет', '🎤 Привет'])
   assert.deepEqual(voicePendingTexts(''), [])
   assert.deepEqual(voicePendingTexts(undefined), [])
+})
+
+test('the limit note names the hard limit and a target inside it', () => {
+  const note = limitNote(600)
+  assert.match(note, /600/)
+  assert.match(note, /480/)
+  assert.match(note, /озвучивается/)
+  assert.match(note, /markdown/)
+
+  // A limit below the usual target never asks for more than it allows.
+  assert.match(limitNote(100), /100/)
+  assert.doesNotMatch(limitNote(100), /120/)
 })

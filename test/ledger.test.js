@@ -60,3 +60,22 @@ test('a corrupt ledger file starts empty instead of throwing', () => {
     assert.equal(new Ledger(file).hasSent('chat', 5), true)
   })
 })
+
+test('an uploaded voice clip is recognised by its file id and survives reload', () => {
+  withFile((file) => {
+    const ledger = new Ledger(file)
+    assert.equal(ledger.hasVoiceFile('file/abc'), false)
+    ledger.rememberVoiceFile('file/abc')
+    ledger.rememberVoiceFile('') // пустой id не запоминается
+    ledger.save()
+
+    assert.equal(ledger.hasVoiceFile('file/abc'), true)
+    assert.equal(ledger.hasVoiceFile(' file/abc '), true)
+    assert.equal(ledger.hasVoiceFile('file/other'), false)
+    assert.equal(ledger.hasVoiceFile(''), false)
+
+    const reloaded = new Ledger(file)
+    assert.equal(reloaded.hasVoiceFile('file/abc'), true)
+    assert.equal(reloaded.hasVoiceFile('file/other'), false)
+  })
+})
