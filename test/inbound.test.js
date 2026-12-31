@@ -202,3 +202,17 @@ test('a picture with no description keeps just the path', () => {
   const text = inboundText(message, { 'disk/2': '/tmp/фото.jpg' }, new Map())
   assert.equal(text, '📎 /tmp/фото.jpg')
 })
+
+test('a picture sent without a word asks for a reaction, not a retelling', () => {
+  const message = { text: '', files: ['мем.png'], attachments: [{ id: 'disk/3', name: 'мем.png' }] }
+  const paths = { 'disk/3': '/tmp/мем.png' }
+  const described = { 'disk/3': 'Мем: годы 2013–2026 перечёркнуты, 2027 нет.' }
+
+  const withCue = inboundText(message, paths, described)
+  const withCaption = inboundText({ ...message, text: 'Что тут написано?' }, paths, described)
+
+  assert.ok(withCue.includes('Вопроса нет'))
+  assert.ok(withCue.includes('Мем: годы'))
+  // Подпись — это и есть задача, подсказка не нужна.
+  assert.ok(!withCaption.includes('Вопроса нет'))
+})
