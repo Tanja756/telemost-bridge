@@ -8,6 +8,7 @@ import {
   inboundText,
   limitNote,
   quotePrefix,
+  repliesToOther,
   replyTarget,
   voiceNotice,
   voicePendingTexts,
@@ -164,4 +165,17 @@ test('a reply is attached only when one message was read', () => {
   assert.equal(replyTarget(undefined), null)
   // Несколько реплик в одном ходу — единого адресата нет.
   assert.equal(replyTarget([first, { chatId: '0/0/chat', tsMcs: 222 }]), null)
+})
+
+test('a reply to another person is left alone', () => {
+  const me = 'self-guid'
+  const other = 'other-guid'
+  // Ответ человеку человеку — не к нам.
+  assert.equal(repliesToOther({ reply_to: { author_guid: other } }, me), true)
+  // Ответ на наше сообщение — к нам.
+  assert.equal(repliesToOther({ reply_to: { author_guid: me } }, me), false)
+  // Без цитаты — обычное сообщение, отвечаем.
+  assert.equal(repliesToOther({}, me), false)
+  // Не знаем свой guid — не молчим.
+  assert.equal(repliesToOther({ reply_to: { author_guid: other } }, null), false)
 })
