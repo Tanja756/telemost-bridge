@@ -27,6 +27,8 @@ export const inject = ['sessionController', 'tools', 'credentials']
 /** Defaults mirrored in `cordis.patch.yml`; a patch layer still wins over both. */
 const DEFAULTS = {
   chatId: '',
+  /** Chats the bridge may answer; empty means every chat the bot is in. */
+  listenChatIds: [],
   readerDir: '',
   readerCommand: undefined,
   envFile: '',
@@ -93,9 +95,16 @@ export function apply(ctx, config = {}) {
       schema: { type: 'string' },
       render: (_args, value) => [{ type: 'text', text: String(value) }],
     },
-    async execute(args) {
+    async execute(args, exec) {
       await bridge.ready
-      const result = await bridge.deliverNow(args.text, args.chatId || bridge.config.chatId)
+      const sessionId = exec?.agent?.id
+      // A guest writes only into the chat it was addressed in; the owner may
+      // name any chat. Without a session the configured group is the target.
+      const chatId = bridge.isGuestSession(sessionId)
+        ? bridge.sessionChat(sessionId)
+        : args.chatId || bridge.config.chatId
+      if (!chatId) return 'Чат не определён: эта сессия ещё не получала сообщений.'
+      const result = await bridge.deliverNow(args.text, chatId)
       if (!result.parts) return 'Нечего отправлять: текст пуст.'
       const identity = result.messages
         .map((message) => message.tsMcs)
@@ -128,8 +137,9 @@ export function apply(ctx, config = {}) {
       schema: { type: 'string' },
       render: (_args, value) => [{ type: 'text', text: String(value) }],
     },
-    async execute(args) {
+    async execute(args, exec) {
       await bridge.ready
+      if (bridge.isGuestSession(exec?.agent?.id)) return 'Инструмент недоступен в этом разговоре.'
       const result = await bridge.sendFile(
         args.path,
         args.chatId || bridge.config.chatId,
@@ -150,8 +160,48 @@ export function apply(ctx, config = {}) {
       schema: { type: 'string' },
       render: (_args, value) => [{ type: 'text', text: String(value) }],
     },
-    async execute() {
+    async execute(_args, exec) {
+      if (bridge.isGuestSession(exec?.agent?.id)) return 'Инструмент недоступен в этом разговоре.'
       return bridge.status()
+    },
+  })
+
+  ctx.tools.register({
+    name: 'telemost_archive_search',
+    description:
+      'Search the local archive of the Telemost chats bridged to this harness: what was ' +
+      'written earlier, by whom and when. Use it to recall something that was decided ' +
+      'before instead of asking the person again.',
+    parameters: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Words to look for; the archive matches them as prefixes.' },
+        chatId: { type: 'string', description: 'Limit the search to one chat id.' },
+        limit: { type: 'number', description: 'How many matches to return, from 1 to 30.' },
+      },
+      required: ['query'],
+      additionalProperties: false,
+    },
+    output: {
+      schema: { type: 'string' },
+      render: (_args, value) => [{ type: 'text', text: String(value) }],
+    },
+    async execute(args, exec) {
+      await bridge.ready
+      if (bridge.isGuestSession(exec?.agent?.id)) return 'Инструмент недоступен в этом разговоре.'
+      const items = await bridge.searchArchive({
+        query: args.query,
+        chatId: args.chatId || null,
+        limit: args.limit,
+      })
+      if (!items.length) return 'Ничего не найдено в архиве.'
+      return items
+        .map((item) => {
+          const snippet = String(item.snippet ?? '').replace(/\s+/g, ' ').trim()
+          const chat = item.chat ? ` · ${item.chat}` : ''
+          return `${item.ts ?? ''} · ${item.author ?? '?'}${chat}: ${snippet}`
+        })
+        .join('\n')
     },
   })
 }

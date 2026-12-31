@@ -11,6 +11,8 @@
       config:
         # Group id from `telemost-reader chats --json`. Empty disables the bridge.
         chatId: ''
+        # Chats the bridge may answer; empty means every chat the bot is in.
+        listenChatIds: []
         # Absolute path to the telemost-reader checkout.
         readerDir: ''
         # Env file holding TELEMOST_COOKIE; defaults to <readerDir>/.env.

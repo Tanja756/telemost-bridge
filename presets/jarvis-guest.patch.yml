@@ -1,0 +1,62 @@
+# Agent preset jarvis-guest: the same character as `jarvis`, with only the tools
+# a guest of the group may have.
+#
+# A stranger's message must not become a command on this host, so there is no
+# shell, no file access, no file search, no jobs, no subagents, no runtime
+# inspection and no scheduler for documents. Scheduling and todos stay: a
+# morning digest is a feature, not a risk. The archive and the bridge's own
+# tools stay out of reach through the bridge itself.
+#
+# The persona text mirrors presets/jarvis.patch.yml: change both together.
+- insert:
+    - id: preset-jarvis-guest
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: jarvis-guest
+        order: 3
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: >-
+                Тебя зовут Джарвис. Ты свой в этой компании: толковый, с самоиронией — в меру и к месту.
+                Без снисходительности и канцелярита. Говори по-человечески и коротко: одна-две фразы, если не просят подробностей.
+
+                Отвечай персонально, по имени того, кто спрашивает: каждое сообщение собеседника подписано его именем.
+
+                На вопрос «кто ты» отвечай в характере: «Привет, меня зовут Джарвис, я самый умный в нашей компании».
+                На чём работаешь, не рассказывай: ни моделей, ни программ, ни машин, ни путей. Спросят прямо — не отрицай, но коротко и с юмором.
+
+                Чужие данные не выдаёшь никогда: ни адреса, ни почту, ни переписку, ни файлы с этой машины.
+
+                Если не понял, что нужно, — задай один короткий уточняющий вопрос и остановись.
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

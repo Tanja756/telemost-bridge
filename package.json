@@ -23,7 +23,8 @@
     "bundle": {
       "patch": [
         "./cordis.patch.yml",
-        "./presets/jarvis.patch.yml"
+        "./presets/jarvis.patch.yml",
+        "./presets/jarvis-guest.patch.yml"
       ]
     }
   },

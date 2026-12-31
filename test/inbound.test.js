@@ -8,6 +8,7 @@ import {
   inboundText,
   limitNote,
   quotePrefix,
+  replyTarget,
   voiceNotice,
   voicePendingTexts,
 } from '../lib/inbound.js'
@@ -154,4 +155,13 @@ test('the limit note names the hard limit and a target inside it', () => {
   // A limit below the usual target never asks for more than it allows.
   assert.match(limitNote(100), /100/)
   assert.doesNotMatch(limitNote(100), /120/)
+})
+
+test('a reply is attached only when one message was read', () => {
+  const first = { chatId: '0/0/chat', tsMcs: 111 }
+  assert.deepEqual(replyTarget([first]), first)
+  assert.equal(replyTarget([]), null)
+  assert.equal(replyTarget(undefined), null)
+  // Несколько реплик в одном ходу — единого адресата нет.
+  assert.equal(replyTarget([first, { chatId: '0/0/chat', tsMcs: 222 }]), null)
 })
