@@ -36,6 +36,9 @@
         # Detected through `telemost-reader whoami` when left empty.
         ownerGuid: ''
         pollSeconds: 3
+        # Follow push events; history is read every reconcileSeconds as a safety net.
+        pushEvents: true
+        reconcileSeconds: 60
         # How long to wait for the session to acknowledge a queued message.
         promptTimeoutMs: 30000
         maxChars: 3800

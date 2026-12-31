@@ -46,6 +46,10 @@ const DEFAULTS = {
   /** Detected through `telemost-reader whoami` when left empty. */
   ownerGuid: '',
   pollSeconds: 3,
+  /** Follow the server's push events instead of polling; see the reader's --push. */
+  pushEvents: true,
+  /** How often history is read anyway, to close whatever push missed (seconds). */
+  reconcileSeconds: 60,
   /** How long the session may take to acknowledge one queued message. */
   promptTimeoutMs: 30_000,
   maxChars: 3800,
