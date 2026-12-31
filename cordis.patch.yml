@@ -59,3 +59,9 @@
         ttsMaxChars: 600
         ttsTimeoutMs: 15000
         ffmpegPath: 'ffmpeg'
+        # Pictures sent to the chat are described by a vision model.
+        visionEnabled: true
+        visionModel: 'gemini-3.1-flash-lite'
+        visionApiKeyEnv: 'GOOGLE_API_KEY'
+        visionMaxChars: 600
+        visionTimeoutMs: 20000

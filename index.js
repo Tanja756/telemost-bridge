@@ -70,6 +70,14 @@ const DEFAULTS = {
   ttsMaxChars: 600,
   ttsTimeoutMs: 15_000,
   ffmpegPath: 'ffmpeg',
+  /** Describe pictures sent to the chat, since the session model cannot see them. */
+  visionEnabled: true,
+  visionModel: 'gemini-3.1-flash-lite',
+  /** Credential reference holding the Google API key. */
+  visionApiKeyEnv: 'GOOGLE_API_KEY',
+  /** Longest description kept for one picture. */
+  visionMaxChars: 600,
+  visionTimeoutMs: 20_000,
 }
 
 export function apply(ctx, config = {}) {
@@ -206,6 +214,31 @@ export function apply(ctx, config = {}) {
           return `${item.ts ?? ''} · ${item.author ?? '?'}${chat}: ${snippet}`
         })
         .join('\n')
+    },
+  })
+
+  ctx.tools.register({
+    name: 'telemost_see_image',
+    description:
+      'Look at a local image file with a vision model and return a description, or answer a ' +
+      'question about it. Use it when someone mentions a picture and you cannot see images yourself.',
+    parameters: {
+      type: 'object',
+      properties: {
+        path: { type: 'string', description: 'Absolute path to the image on this host.' },
+        question: { type: 'string', description: 'What to ask about the image; by default it is described.' },
+      },
+      required: ['path'],
+      additionalProperties: false,
+    },
+    output: {
+      schema: { type: 'string' },
+      render: (_args, value) => [{ type: 'text', text: String(value) }],
+    },
+    async execute(args, exec) {
+      await bridge.ready
+      if (bridge.isGuestSession(exec?.agent?.id)) return 'Инструмент недоступен в этом разговоре.'
+      return bridge.describeLocalImage(args.path, args.question)
     },
   })
 }

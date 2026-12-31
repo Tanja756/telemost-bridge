@@ -179,3 +179,26 @@ test('a reply to another person is left alone', () => {
   // Не знаем свой guid — не молчим.
   assert.equal(repliesToOther({ reply_to: { author_guid: other } }, null), false)
 })
+
+test('a described picture carries the description next to its path', () => {
+  const message = {
+    text: 'Смотри',
+    files: ['мем.png'],
+    attachments: [{ id: 'disk/1', name: 'мем.png' }],
+  }
+  const paths = { 'disk/1': '/tmp/мем.png' }
+  const described = { 'disk/1': 'Мем: годы 2013–2026 перечёркнуты, 2027 нет.' }
+
+  const without = inboundText(message, paths)
+  const with_ = inboundText(message, paths, described)
+
+  assert.ok(without.includes('📎 /tmp/мем.png'))
+  assert.ok(!without.includes('🖼'))
+  assert.ok(with_.includes('📎 /tmp/мем.png\n🖼 Мем: годы 2013–2026 перечёркнуты, 2027 нет.'))
+})
+
+test('a picture with no description keeps just the path', () => {
+  const message = { text: '', files: ['фото.jpg'], attachments: [{ id: 'disk/2', name: 'фото.jpg' }] }
+  const text = inboundText(message, { 'disk/2': '/tmp/фото.jpg' }, new Map())
+  assert.equal(text, '📎 /tmp/фото.jpg')
+})
