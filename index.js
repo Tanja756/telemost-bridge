@@ -62,6 +62,8 @@ const DEFAULTS = {
   incomingRetentionDays: 7,
   /** Speak short answers instead of typing them; any failure still sends text. */
   voiceReplies: true,
+  /** Where speech comes from: `gemini` in the cloud, `local` on the LAN. */
+  ttsProvider: 'gemini',
   ttsModel: 'gemini-3.8-flash-lite-tts',
   ttsVoice: 'Zubenelgenubi',
   /** Credential reference holding the Google API key. */
@@ -69,6 +71,11 @@ const DEFAULTS = {
   /** Answers longer than this many characters are sent as text. */
   ttsMaxChars: 600,
   ttsTimeoutMs: 15_000,
+  /** OpenAI-compatible speech endpoint used when `ttsProvider` is `local`. */
+  ttsLocalUrl: 'http://127.0.0.1:8091/v1/audio/speech',
+  ttsLocalVoice: 'ryan',
+  /** A local engine renders slower than it speaks, so it gets minutes, not seconds. */
+  ttsLocalTimeoutMs: 180_000,
   ffmpegPath: 'ffmpeg',
   /** Describe pictures sent to the chat, since the session model cannot see them. */
   visionEnabled: true,

@@ -303,15 +303,22 @@ telemost_send_file(path="/tmp/график.png", caption="Динамика за 
 
 ## Голосовые ответы
 
-Короткие ответы Джарвис озвучивает: текст уходит в Gemini TTS, полученный WAV
-перекодируется в Ogg/Opus и отправляется в группу как голосовое сообщение — с
-расшифровкой и огибающей, как у обычного голосового Телемоста.
+Короткие ответы Джарвис озвучивает: текст уходит в синтезатор речи, полученный
+WAV перекодируется в Ogg/Opus и отправляется в группу как голосовое сообщение —
+с расшифровкой и огибающей, как у обычного голосового Телемоста.
+
+Синтезатор выбирается настройкой `ttsProvider`: `gemini` — облако Google,
+`local` — сервер на своей сети, говорящий по OpenAI-совместимому протоколу
+`/v1/audio/speech` (адрес в `ttsLocalUrl`, голос в `ttsLocalVoice`). Локальный
+вариант не отправляет реплики наружу и не зависит от квоты Google, но считает
+медленнее реального времени, поэтому у него отдельный, щедрый таймаут.
 
 ```
 текст ответа
   ├─ длиннее ttsMaxChars (600)  → текстом, как раньше
   └─ короче
-       ├─ Gemini TTS (ttsModel, ttsVoice)      → WAV 24 кГц
+       ├─ TTS: gemini (ttsModel, ttsVoice)      → WAV
+       │   или local (ttsLocalUrl, ttsLocalVoice)
        ├─ ffmpeg                                → Ogg/Opus
        ├─ telemost-reader upload-voice          → file/<uuid> (id известен заранее)
        └─ telemost-reader send-voice --file-id  → голосовое в группу
@@ -372,7 +379,11 @@ telemost_send_file(path="/tmp/график.png", caption="Динамика за 
 | `notifyErrors` | `false` | Писать в группу, если ход завершился ошибкой |
 | `incomingRetentionDays` | `7` | Сколько дней хранить скачанные вложения; `0` — вечно |
 | `voiceReplies` | `true` | Озвучивать короткие ответы |
-| `ttsModel` | `gemini-3.8-flash-lite-tts` | Модель синтеза речи |
+| `ttsProvider` | `gemini` | Откуда голос: `gemini` или `local` |
+| `ttsLocalUrl` | `http://127.0.0.1:8091/v1/audio/speech` | Адрес локального синтезатора |
+| `ttsLocalVoice` | `ryan` | Голос локального синтезатора |
+| `ttsLocalTimeoutMs` | `180000` | Сколько ждать локальный синтез (он медленнее реального времени) |
+| `ttsModel` | `gemini-3.8-flash-lite-tts` | Модель синтеза речи (провайдер `gemini`) |
 | `ttsVoice` | `Zubenelgenubi` | Голос |
 | `ttsApiKeyEnv` | `GOOGLE_API_KEY` | Ссылка на ключ в хранилище DSH |
 | `ttsMaxChars` | `600` | Ответ длиннее — текстом; значение называется сессии в её первом сообщении |

@@ -51,6 +51,11 @@
         # Speak short answers instead of typing them. Any failure (key refused,
         # rate limit, no ffmpeg, upload rejected) falls back to text.
         voiceReplies: true
+        # gemini (cloud) or local (an OpenAI-compatible server on the LAN).
+        ttsProvider: 'gemini'
+        ttsLocalUrl: 'http://127.0.0.1:8091/v1/audio/speech'
+        ttsLocalVoice: 'ryan'
+        ttsLocalTimeoutMs: 180000
         ttsModel: 'gemini-3.8-flash-lite-tts'
         ttsVoice: 'Zubenelgenubi'
         # Credential reference in the DSH store, never the key itself.
